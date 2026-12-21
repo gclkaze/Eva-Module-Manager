@@ -6,6 +6,7 @@ import (
 	"emm/internal/config"
 	"emm/internal/output"
 	"emm/internal/services"
+	"emm/pkg/utils"
 	"fmt"
 	"os"
 
@@ -68,6 +69,13 @@ func initApp() error {
 func initCmd() {
 	rootCmd.AddCommand(
 		enableFunctionsBasedOnPermissions(application, application.GetCurrentUserPermissions())...,
+	)
+
+	rootCmd.PersistentFlags().BoolVar(
+		&utils.PasswordFromStdin,
+		"password-stdin",
+		false,
+		"Read passwords from standard input, one per line, instead of asking on the terminal",
 	)
 
 	rootCmd.PersistentFlags().BoolVarP(
