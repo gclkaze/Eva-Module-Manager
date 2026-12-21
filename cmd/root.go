@@ -92,6 +92,7 @@ func enableFunctionsBasedOnPermissions(application *app.EMMApp, thePerms map[str
 	cmds = append(cmds, NewLoginCommand(application))
 	cmds = append(cmds, NewRegisterCommand(application))
 	cmds = append(cmds, NewSwitchUserCommand(application))
+	cmds = append(cmds, NewChangePasswordCommand(application))
 	cmds = append(cmds, NewLogoutCommand(application))
 	cmds = append(cmds, NewWhoamiCommand(application))
 

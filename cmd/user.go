@@ -15,6 +15,7 @@ func NewUserParentCommand(application *app.EMMApp) *cobra.Command {
 
 	cmd.AddCommand(
 		NewUserListCommand(application),
+		NewUserCreateCommand(application),
 		NewUserBanCommand(application),
 		NewUserUnbanCommand(application),
 	)

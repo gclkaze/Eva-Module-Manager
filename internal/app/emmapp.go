@@ -225,6 +225,18 @@ func (inst EMMApp) UserUnbanByID(ctx context.Context, token string, userID uint)
 	return inst.supervisionService.UserUnbanByID(ctx, token, userID)
 }
 
+func (inst EMMApp) ChangePassword(token string, currentPassword string, newPassword string) error {
+	return inst.authService.ChangePassword(token, currentPassword, newPassword)
+}
+
+func (inst EMMApp) GetActiveUser() (string, error) {
+	return inst.authService.GetActiveUser()
+}
+
+func (inst EMMApp) CreateDeveloper(ctx context.Context, token string, email string, handle string, firstName string, lastName string, temporaryPassword string) error {
+	return inst.supervisionService.CreateDeveloper(ctx, token, email, handle, firstName, lastName, temporaryPassword)
+}
+
 func (inst EMMApp) ListModules(showAll bool, path string) error {
 	return inst.installService.ListModules(showAll, path)
 }

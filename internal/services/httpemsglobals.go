@@ -7,6 +7,8 @@ const (
 	RefreshEndpoint  = "/refresh"
 	RegisterEndpoint = "/register"
 
+	ChangePasswordEndpoint = "/change-password"
+
 	ModulesGroup           = "/modules"
 	ModuleSearchEndpoint   = "/search"
 	ModuleGetInfoEndpoint  = "/info"
@@ -37,4 +39,5 @@ const (
 	SuperviseUnbanUserEndpoint          = "/unban"
 	SuperviseGetEndpoint                = "/get"
 	SuperviseGetUsersEndpoint           = "/users"
+	SuperviseCreateDeveloperEndpoint    = "/create/developer"
 )
