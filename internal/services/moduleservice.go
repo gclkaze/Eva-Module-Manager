@@ -385,6 +385,9 @@ func (inst *ModuleService) validateAndUploadAll(token string, paths []string, pa
 	_ = writer.WriteField("repr", params.Repr)
 	_ = writer.WriteField("tags", params.Tags)
 	_ = writer.WriteField("description", params.Description)
+	if params.ForOrg {
+		_ = writer.WriteField("forOrg", "1")
+	}
 
 	for _, f := range files {
 		if err := inst.addFile(writer, "file", f); err != nil {
@@ -430,7 +433,11 @@ func (inst *ModuleService) validateAndUploadAll(token string, paths []string, pa
 			return err
 		}
 		//inst.output.Error(fmt.Errorf("%s", response.Details))
-		return fmt.Errorf("upload failed: %s", response.Details)
+		reason := response.Details
+		if reason == "" {
+			reason = response.Error
+		}
+		return fmt.Errorf("upload failed: %s", reason)
 	}
 
 	inst.output.Info(fmt.Sprintf("✅ Uploaded %d files successfully", len(files)))

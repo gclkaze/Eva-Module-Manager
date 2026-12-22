@@ -70,7 +70,7 @@ func signedInApp(t *testing.T, handler http.Handler) (*app.EMMApp, *recordingPri
 	host, port := liveServer(t, handler)
 	config.TheConfigReader = nil
 	config.InitWithPropertiesMap(&map[string]string{
-		"protocol": "http", "server": host, "port": port, "app_name": testServiceName, "currentUserKey": "EMMCurrentUser",
+		"protocol": "http", "server": host, "port": port, "app_name": testServiceName, "currentUserKey": "EMMCurrentUser", "maxUploadSize": "8388608",
 	})
 	t.Cleanup(func() { config.TheConfigReader = nil })
 

@@ -10,6 +10,7 @@ type UploadParams struct {
 	Repr        string
 	Tags        string
 	Description string
+	ForOrg      bool
 }
 
 func NewUploadParams() *UploadParams {

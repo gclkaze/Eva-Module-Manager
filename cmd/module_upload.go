@@ -67,6 +67,13 @@ func NewModuleUploadCommand(application *app.EMMApp) *cobra.Command {
 		"Module description",
 	)
 
+	moduleUploadCmd.Flags().BoolVar(
+		&uploadedCreds.ForOrg,
+		"org",
+		false,
+		"Publish the module for your organization (your developer account must be linked to one)",
+	)
+
 	_ = moduleUploadCmd.MarkFlagRequired("title")
 	_ = moduleUploadCmd.MarkFlagRequired("repr")
 
