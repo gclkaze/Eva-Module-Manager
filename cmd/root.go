@@ -6,6 +6,7 @@ import (
 	"emm/internal/config"
 	"emm/internal/output"
 	"emm/internal/services"
+	"emm/pkg/utils"
 	"fmt"
 	"os"
 
@@ -70,6 +71,13 @@ func initCmd() {
 		enableFunctionsBasedOnPermissions(application, application.GetCurrentUserPermissions())...,
 	)
 
+	rootCmd.PersistentFlags().BoolVar(
+		&utils.PasswordFromStdin,
+		"password-stdin",
+		false,
+		"Read passwords from standard input, one per line, instead of asking on the terminal",
+	)
+
 	rootCmd.PersistentFlags().BoolVarP(
 		application.GetPrinter().GetVerboseFlagPointer(),
 		"verbose",
@@ -92,6 +100,7 @@ func enableFunctionsBasedOnPermissions(application *app.EMMApp, thePerms map[str
 	cmds = append(cmds, NewLoginCommand(application))
 	cmds = append(cmds, NewRegisterCommand(application))
 	cmds = append(cmds, NewSwitchUserCommand(application))
+	cmds = append(cmds, NewChangePasswordCommand(application))
 	cmds = append(cmds, NewLogoutCommand(application))
 	cmds = append(cmds, NewWhoamiCommand(application))
 

@@ -138,6 +138,42 @@ func (inst *SupervisionService) UserUnban(ctx context.Context, token string, ema
 	return nil
 }
 
+// CreateDeveloper adds a developer account with a temporary password the developer must change on first login
+func (inst *SupervisionService) CreateDeveloper(ctx context.Context, token string, email string, handle string, firstName string, lastName string, temporaryPassword string) error {
+	cb := func(theToken string) (*http.Response, error) {
+		url, err := inst.backend.GetServerURL()
+		if err != nil {
+			return nil, err
+		}
+		payload, _ := json.Marshal(map[string]string{
+			"email": email, "handle": handle, "firstName": firstName, "lastName": lastName, "temporaryPassword": temporaryPassword,
+		})
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, fmt.Sprintf("%s%s%s%s", url, APIGroup, SuperviseGroup, SuperviseCreateDeveloperEndpoint), bytes.NewBuffer(payload))
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+theToken)
+		return http.DefaultClient.Do(req)
+	}
+	resp, err := inst.authService.PerformSafeCall(token, cb)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode == http.StatusCreated || resp.StatusCode == http.StatusOK {
+		inst.output.Info(fmt.Sprintf("Developer account %s was created; they must change the temporary password on first login.", email))
+		return nil
+	}
+	var response models.ErrorResult
+	_ = json.Unmarshal(body, &response)
+	if resp.StatusCode == http.StatusConflict {
+		return fmt.Errorf("the account was not created, the email or the handle is probably taken: %s", response.Error)
+	}
+	return fmt.Errorf("the account was not created (status %d): %s", resp.StatusCode, response.Error)
+}
+
 func (inst *SupervisionService) GetUsers(ctx context.Context, token string) error {
 	cb := func(theToken string) (*http.Response, error) {
 		url, err := inst.backend.GetServerURL()

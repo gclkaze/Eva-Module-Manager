@@ -18,6 +18,9 @@ import (
 	"github.com/magiconair/properties"
 )
 
+// PasswordChangeRequiredMessage is what the server answers (403) while an account must change its password
+const PasswordChangeRequiredMessage = "password change required"
+
 type AuthService struct {
 	keyringService *KeyringService
 	props          *properties.Properties
@@ -262,19 +265,63 @@ func (inst *AuthService) PerformSafeCall(theToken string, request func(token str
 			return nil, err
 		}
 		if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized {
-			return nil, fmt.Errorf("cannot access resource")
+			return nil, refusedError(resp)
 		}
 		return resp, err
 	}
 
 	if resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized {
-		if resp.Body != nil {
-			io.Copy(io.Discard, resp.Body)
-			resp.Body.Close()
-		}
-		return nil, fmt.Errorf("cannot access resource")
+		return nil, refusedError(resp)
 	}
 	return resp, err
+}
+
+// refusedError closes the response and says why the server refused: an account that must change its
+// temporary password first is told which command to run
+func refusedError(resp *http.Response) error {
+	var body []byte
+	if resp.Body != nil {
+		body, _ = io.ReadAll(resp.Body)
+		resp.Body.Close()
+	}
+	var refusal models.ErrorResult
+	if json.Unmarshal(body, &refusal) == nil && refusal.Error == PasswordChangeRequiredMessage {
+		return fmt.Errorf("you must change your temporary password first: run `emm change-password`")
+	}
+	return fmt.Errorf("cannot access resource")
+}
+
+// ChangePassword replaces the password of the signed-in user; it also ends the must-change state
+func (inst *AuthService) ChangePassword(token string, currentPassword string, newPassword string) error {
+	cb := func(theToken string) (*http.Response, error) {
+		url, err := inst.backend.GetServerURL()
+		if err != nil {
+			return nil, err
+		}
+		payload, _ := json.Marshal(map[string]string{"currentPassword": currentPassword, "newPassword": newPassword})
+		req, err := http.NewRequest(http.MethodPost, fmt.Sprintf("%s%s%s%s", url, APIGroup, AuthGroup, ChangePasswordEndpoint), bytes.NewBuffer(payload))
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+theToken)
+		return http.DefaultClient.Do(req)
+	}
+	resp, err := inst.PerformSafeCall(token, cb)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	body, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode == http.StatusOK {
+		inst.output.Info("The password was changed.")
+		return nil
+	}
+	var response models.ErrorResult
+	if err := json.Unmarshal(body, &response); err != nil {
+		return fmt.Errorf("the password was not changed (status %d)", resp.StatusCode)
+	}
+	return fmt.Errorf("%s (the current password may be wrong, or the new one too weak or equal to it)", response.Error)
 }
 
 func (inst *AuthService) refreshToken(email string) (bool, error) {
