@@ -12,6 +12,7 @@ type ModuleReleaseSuggestionParams struct {
 	Description       string
 	TagsCSV           string
 	InheritModuleTags bool
+	ModuleFile        string // the local module.tar.gz, signed with the developer's key
 }
 
 func NewModuleReleaseSuggestionParams() *ModuleReleaseSuggestionParams {

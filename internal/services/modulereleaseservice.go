@@ -489,7 +489,7 @@ func (inst ModuleReleaseService) ApplyRelease(token string, releaseID uint, verb
 			inst.output.Error(err)
 			return err
 		}
-		err = fmt.Errorf("%s", response.Details)
+		err = fmt.Errorf("%s", refusalText(response))
 		inst.output.Error(err)
 		return err
 	}
