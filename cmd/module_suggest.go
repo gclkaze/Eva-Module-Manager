@@ -71,6 +71,13 @@ func NewModuleSuggestionCommand(application *app.EMMApp) *cobra.Command {
 		false,
 		"Inherit tags from the module when creating the release",
 	)
+	suggestionCmd.Flags().StringVar(
+		&suggestionParams.ModuleFile,
+		"module-file",
+		"",
+		"The local module.tar.gz you uploaded, to sign it (needed once you have a key: emm key create)",
+	)
+	_ = suggestionCmd.MarkFlagFilename("module-file", "gz")
 	_ = suggestionCmd.MarkFlagRequired("module-name")
 	_ = suggestionCmd.MarkFlagRequired("version")
 

@@ -109,6 +109,7 @@ func enableFunctionsBasedOnPermissions(application *app.EMMApp, thePerms map[str
 		cmds = append(cmds, NewUserParentCommand(application))
 	}
 
+	cmds = append(cmds, NewKeyParentCommand(application))
 	cmds = append(cmds, NewModuleParentCommand(application))
 	cmds = append(cmds, NewReleaseParentCommand(application, thePerms))
 	return cmds

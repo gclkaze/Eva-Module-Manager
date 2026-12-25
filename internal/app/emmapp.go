@@ -106,6 +106,14 @@ func (inst EMMApp) SuggestModuleRelease(token string,
 	return inst.moduleService.SuggestModuleRelease(token, params)
 }
 
+func (inst EMMApp) CreateDeveloperKey(token string) error {
+	return inst.authService.CreateDeveloperKey(token)
+}
+
+func (inst EMMApp) DeveloperPublicKey() (string, error) {
+	return inst.authService.DeveloperPublicKey()
+}
+
 func (inst EMMApp) UpdateModule(token string, paths []string,
 	params *userinput.UploadModuleUpdateParams) error {
 	return inst.moduleService.UpdateModule(token, paths, params)
