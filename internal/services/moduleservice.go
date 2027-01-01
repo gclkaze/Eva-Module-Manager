@@ -71,6 +71,11 @@ func (inst ModuleService) findUserModule(token string, moduleName string) (*mode
 }
 
 func (inst *ModuleService) SuggestModuleRelease(token string, params *userinput.ModuleReleaseSuggestionParams) error {
+	sign, err := inst.authService.releaseSigner(params.ModuleFile)
+	if err != nil {
+		return err
+	}
+
 	m, err := inst.findUserModule(token, params.ModuleRepr)
 	if err != nil {
 		inst.output.Error(err)
@@ -96,6 +101,9 @@ func (inst *ModuleService) SuggestModuleRelease(token string, params *userinput.
 		_ = writer.WriteField("inherit_tags", inherits)
 		_ = writer.WriteField("description", params.Description)
 		_ = writer.WriteField("tags", params.TagsCSV)
+		if sign != nil {
+			_ = writer.WriteField("developerSignature", sign(m.RepoName, params.Version))
+		}
 
 		writer.Close()
 
@@ -134,7 +142,7 @@ func (inst *ModuleService) SuggestModuleRelease(token string, params *userinput.
 			inst.output.Error(err)
 			return nil
 		}
-		inst.output.Error(fmt.Errorf("%s", response.Details))
+		inst.output.Error(fmt.Errorf("%s", refusalText(response)))
 		return nil
 	}
 
